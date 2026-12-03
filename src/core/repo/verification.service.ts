@@ -33,6 +33,12 @@ export interface Verdict {
 /** Reads a diagram: resolves if the engine that draws can, rejects with its message otherwise. */
 export type DiagramParser = (text: string) => Promise<unknown>;
 
+/** One parser per diagram language — scoping 2026-077: a language without one is not checked. */
+export interface DiagramParsers {
+  readonly mermaid?: DiagramParser;
+  readonly dot?: DiagramParser;
+}
+
 /** A scoping as entered, not written yet. */
 export interface ScopingInput {
   readonly id: string;
@@ -84,17 +90,17 @@ export class VerificationService {
   }
 
   /**
-   * The diagrams of the scoping that the given parser cannot read — scoping 2026-074 of ssk-it/ssk-canon.
+   * The diagrams of the scoping that the given parsers cannot read — scopings 2026-074 and 2026-077 of ssk-it/ssk-canon.
    *
-   * Apart from `checkScoping` because the syntax needs the engine that draws, which loads asynchronously; the library extracts the blocks and owns the anomaly, the view gives the parser — the core imports no renderer (docs/practices.md, « Layers »). A scoping without a diagram does not call it: the engine is then never loaded, as for display (RG-diagrammes-rendus).
+   * Apart from `checkScoping` because the syntax needs the engine that draws, which loads asynchronously; the library extracts the blocks and owns the anomaly, the view gives the parsers, one per language — the core imports no renderer (docs/practices.md, « Layers »). A scoping without a diagram does not call it: the engine is then never loaded, as for display (RG-diagrammes-rendus).
    */
   async checkDiagrams(
     input: ScopingInput,
-    parse: DiagramParser,
+    parse: DiagramParsers,
     context?: Specification,
   ): Promise<Verdict> {
-    const hasDiagram = [...input.statements.values()].some((s) =>
-      s.includes("```mermaid"),
+    const hasDiagram = [...input.statements.values()].some(
+      (s) => s.includes("```mermaid") || s.includes("```dot"),
     );
     if (!hasDiagram) return { errors: [], warnings: [], anomalies: [] };
     const { repo, livres } = this.verifiable(input, context);
