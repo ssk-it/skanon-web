@@ -83,3 +83,19 @@ One linked worktree per topic, started from `origin/main`; one pull request; reb
 **When a version cannot wait** — a security fix, a package a blocking bug makes indispensable — name it in `minimumReleaseAgeExclude`, as `package@version`, with the reason and the date after which the line can go in a comment; `pnpm audit --fix` writes it itself for fixed versions. Never lower `minimumReleaseAge`, set `trustLockfile`, or remove the setting to fall back to the one-day default.
 
 **When the audit is red.** CI runs `pnpm audit --prod --audit-level high` before installing: no shipped dependency carries a known high or critical vulnerability. If it turns red, move the package to the fixed version — `pnpm audit --fix=update`, or the version in `package.json` when it is pinned there — in the commit that turns it green. If no fix exists, or the vulnerability does not concern how the project uses the package, declare the advisory in `audit.ignore` of `pnpm-workspace.yaml`, by its GHSA id, with the reason and a review date in a comment: `pnpm audit` then counts it as ignored rather than silencing it. Never lower the threshold or drop `--prod` to get a check through. Development dependencies do not block the merge: their known vulnerabilities are tracked by the repository's Dependabot alerts. What threatens the workstation is not a known vulnerability in a test tool, it is a malicious package — which the seven-day delay and `allowBuilds` address.
+
+## Setup scripts
+
+What is written outside the repository — a GitHub setting, an Actions policy — goes through a versioned script in `scripts/`, which sources `scripts/lib/ecritures-confirmees.sh`, a copy of the shared template (its comments and messages are in French, as the template's). Such a script:
+
+1. shows a banner — the account, the repository, what it may write, its parameters and their origin, its mode — then asks before starting;
+2. announces and confirms each write; `--noconfirm` answers yes, `--dry-run` writes nothing; no secret on the command line, on screen or in a file;
+3. leaves what exists as it is, reruns without effect, and ends with a read-only report;
+4. splits its work into steps;
+5. prints in UTF-8, and reads under bash 3.2;
+6. starts with what it does, how to run it, and what it does not do — which `--aide` repeats;
+7. explains a credential before asking for it;
+8. offers a password it chooses to the system keychain;
+9. takes what varies as options or environment variables, with safe defaults.
+
+`scripts/verifier-scripts-de-mise-en-place.sh`, run by the interface job of `controles.yml`, checks what can be checked without writing: each script reads under bash, passes `shellcheck` and answers `--aide`. The rest is judged in review.
