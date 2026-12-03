@@ -40,7 +40,7 @@ import UiButton from "../../ui/UiButton.vue";
 import UiTextField from "../../ui/UiTextField.vue";
 import UiIcon from "../../ui/UiIcon.vue";
 import UiSelect from "../../ui/UiSelect.vue";
-import { parseDiagram } from "../shared/diagram-parser";
+import { diagramParsers } from "../shared/diagram-parser";
 import { editScopingMessages } from "./edit-scoping.messages";
 
 /**
@@ -315,7 +315,7 @@ const checkedInput = computed(() => {
 });
 
 /**
- * The diagrams Mermaid cannot read (ssk-it/ssk-canon, scoping 2026-074): what the check will refuse, reported while the author writes. Asynchronous, the engine loading only when a statement carries a diagram; a result that arrives after a newer input is dropped.
+ * The diagrams their engine cannot read — Mermaid or Graphviz (ssk-it/ssk-canon, scopings 2026-074 and 2026-077): what the check will refuse, reported while the author writes. Asynchronous, the engine loading only when a statement carries a diagram; a result that arrives after a newer input is dropped.
  */
 const diagramErrors = ref<readonly string[]>([]);
 let diagramRound = 0;
@@ -325,7 +325,7 @@ watch(
     const round = ++diagramRound;
     const { errors } = await verification.checkDiagrams(
       input,
-      parseDiagram,
+      diagramParsers,
       ctx ?? undefined,
     );
     if (round === diagramRound) diagramErrors.value = errors;

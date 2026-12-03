@@ -30,6 +30,10 @@ nom: Facturation
 flowchart LR
   A --> B
 \`\`\`
+
+\`\`\`dot
+digraph { rankdir=LR; emise -> payee }
+\`\`\`
 `,
   "features/relance.md": `---
 id: relance

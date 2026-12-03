@@ -157,7 +157,7 @@ describe("verifying a scoping being authored", () => {
   /*
    * Diagrams, scoping 2026-074 of ssk-it/ssk-canon: what the check will refuse is reported while the author writes. An HTML entity needs no renderer and comes with `checkScoping`; the syntax needs Mermaid, the engine that draws, which the view gives to `checkDiagrams`.
    */
-  const parse = (text: string) => mermaid.parse(text);
+  const parse = { mermaid: (text: string) => mermaid.parse(text) };
   const diagram = (text: string) => "Texte.\n\n```mermaid\n" + text + "\n```";
 
   it("reports an HTML entity in a diagram of a statement", () => {
@@ -204,7 +204,32 @@ describe("verifying a scoping being authored", () => {
 
   it("does not call the parser for a scoping without diagrams", async () => {
     const never = () => Promise.reject(new Error("appelé"));
-    const verdict = await service.checkDiagrams(input(), never, SPECIFICATION);
+    const verdict = await service.checkDiagrams(
+      input(),
+      { mermaid: never, dot: never },
+      SPECIFICATION,
+    );
     expect(verdict).toEqual({ errors: [], warnings: [], anomalies: [] });
+  });
+
+  /*
+   * DOT, scoping 2026-077: the view gives one parser per language, Graphviz's for a ```dot block. The parser here is a stand-in — the core imports no renderer; the real one is tested beside the view (`diagram-parser.test.ts`).
+   */
+  it("reports a DOT diagram its parser refuses", async () => {
+    const dot = (text: string) =>
+      text.includes("->") && !text.includes("-> b")
+        ? Promise.reject(new Error("syntax error in line 1 near '}'"))
+        : Promise.resolve();
+    const { errors, anomalies } = await service.checkDiagrams(
+      input({
+        statements: new Map([
+          ["RG-active", "Texte.\n\n```dot\ndigraph { a -> }\n```"],
+        ]),
+      }),
+      { ...parse, dot },
+      SPECIFICATION,
+    );
+    expect(anomalies.map((a) => a.code)).toEqual(["diagramme-illisible"]);
+    expect(errors.join("\n")).toContain("syntax error");
   });
 });

@@ -118,6 +118,9 @@ importers:
       '@fontsource/roboto':
         specifier: ^5.3.0
         version: 5.3.0
+      '@viz-js/viz':
+        specifier: 3.31.0
+        version: 3.31.0
       dompurify:
         specifier: ^3.4.17
         version: 3.4.17
@@ -136,7 +139,7 @@ importers:
         version: 10.0.1(eslint@10.14.0(jiti@2.7.0)(supports-color@8.1.1))
       '@ssk-it/canon-check':
         specifier: github:ssk-it/ssk-canon-action#main
-        version: https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/38af2b9cc4d2a8d853abc0c03432a66cbd0e1663
+        version: https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/55a5e373569c0b33d7904c964b2b65b9c5b4e84d
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -698,8 +701,8 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
-  '@ssk-it/canon-check@https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/38af2b9cc4d2a8d853abc0c03432a66cbd0e1663':
-    resolution: {gitHosted: true, integrity: sha512-jmbFNL1kWrpgJUq/X9+IAs6ER3b9lRYla4iifE8TgYi1oC1JLsQ4mSNkMPInPk9lnx58m0ylspwc7XDCnTFG6Q==, tarball: https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/38af2b9cc4d2a8d853abc0c03432a66cbd0e1663}
+  '@ssk-it/canon-check@https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/55a5e373569c0b33d7904c964b2b65b9c5b4e84d':
+    resolution: {gitHosted: true, integrity: sha512-7UBpN+/M2NYJz7L5Lf7xnFsBUWnWwMHN5rfXzDZZ692JkGbtgob7BvD9kGYDtxwgi7Pn7gXmXNJHHp5DTQFtbg==, tarball: https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/55a5e373569c0b33d7904c964b2b65b9c5b4e84d}
     version: 2.0.0
 
   '@types/chai@5.2.3':
@@ -940,6 +943,9 @@ packages:
 
   '@vitest/utils@5.0.5':
     resolution: {integrity: sha512-/rBu7gzLDQI/SC79Tn98b5DwOgaHU/Gt4I9OVeP3YofzNaYtbImRCOJQmT1S6vOJg9gEIlWC+r3QxKkjuSa1nQ==}
+
+  '@viz-js/viz@3.31.0':
+    resolution: {integrity: sha512-r7zlQdRvcwvIpjHGgs+KNWHeE/P5/Dq7k8ZAKaMCbZqomxCBJV78gVuQYaHzFVca+kB0mX0fMW9UFevCOBG50A==}
 
   '@volar/language-core@2.4.30':
     resolution: {integrity: sha512-73fjwEV8wat6aOZ6U/y/hqtE30ocrIWECg67b0txGczOMNw+MffLmvJ5fnFfN9drVUEYZzLdaNo6VAy6G6avMw==}
@@ -2608,7 +2614,7 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
-  '@ssk-it/canon-check@https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/38af2b9cc4d2a8d853abc0c03432a66cbd0e1663':
+  '@ssk-it/canon-check@https://codeload.github.com/ssk-it/ssk-canon-action/tar.gz/55a5e373569c0b33d7904c964b2b65b9c5b4e84d':
     dependencies:
       js-yaml: 5.5.0
 
@@ -2934,6 +2940,8 @@ snapshots:
       '@vitest/pretty-format': 5.0.5
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
+
+  '@viz-js/viz@3.31.0': {}
 
   '@volar/language-core@2.4.30':
     dependencies:
