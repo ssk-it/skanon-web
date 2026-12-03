@@ -74,6 +74,14 @@ policies() {
     gh api "repos/${REPO}/actions/policies" || ko "policies of ${REPO} unreadable (does the account administer it?)"
 }
 
+# The policies with their rules: the list leaves `rules` out (null), each policy is read again by its id.
+policies_in_full() {
+    local id
+    policies | jq -r '.policies[].id' | while read -r id; do
+        gh api "repos/${REPO}/actions/policies/${id}" || ko "policy ${id} of ${REPO} unreadable"
+    done | jq -s '{total_count: length, policies: .}'
+}
+
 create_policy() {
     etape "1. Event policy"
     local existing
@@ -97,7 +105,7 @@ create_policy() {
 report() {
     etape "2. Report, read only"
     local all
-    all="$(policies)"
+    all="$(policies_in_full)"
     if [ "$(jq '.total_count' <<< "${all}")" = 0 ]; then
         dit "no Actions policy on ${REPO}: GitHub's default applies, and blocks pull_request_target"
         return 0
