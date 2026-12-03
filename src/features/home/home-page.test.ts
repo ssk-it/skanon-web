@@ -29,6 +29,7 @@ describe("« Ouvrir un projet » screen", () => {
   let requests: string[];
   let withSymbol: string[];
   let rereads: number;
+  let router: ReturnType<typeof createAppRouter>;
 
   async function mountView(repos: KnownRepo[]): Promise<HTMLElement> {
     requests = [];
@@ -45,7 +46,7 @@ describe("« Ouvrir un projet » screen", () => {
       request: async (d: RepoRef) => void requests.push(`${d.owner}/${d.repo}`),
       reread: () => void rereads++,
     });
-    const router = createAppRouter(createMemoryHistory());
+    router = createAppRouter(createMemoryHistory());
     await router.push("/");
     await router.isReady();
     const view = mount(HomePage, { global: { plugins: [router] } });
@@ -66,6 +67,15 @@ describe("« Ouvrir un projet » screen", () => {
       },
     });
   });
+
+  /**
+   * Opening a project navigates to a lazily loaded page: the test waits for it, or the import ends after the environment is torn down and fails the run with an unhandled error.
+   */
+  async function opened(repo: string): Promise<void> {
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.path).toBe(`/${repo}/referentiel`),
+    );
+  }
 
   const texts = (root: Element, selector: string) =>
     [...root.querySelectorAll(selector)].map((e) => e.textContent?.trim());
@@ -135,6 +145,7 @@ describe("« Ouvrir un projet » screen", () => {
     const page = await mountView([known("wayne/mnesisk", true)]);
     (page.querySelector(".cadres .depot") as HTMLElement).click();
     expect(unlock).toHaveBeenCalledOnce();
+    await opened("wayne/mnesisk");
   });
 
   it("asks for nothing when a project is opened with the tokens open", async () => {
@@ -143,6 +154,7 @@ describe("« Ouvrir un projet » screen", () => {
     const page = await mountView([known("wayne/mnesisk", true)]);
     (page.querySelector(".cadres .depot") as HTMLElement).click();
     expect(unlock).not.toHaveBeenCalled();
+    await opened("wayne/mnesisk");
   });
 
   it("asks for identities again on each return, without reading any for repos without a specification", async () => {
