@@ -49,6 +49,10 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      # What can be checked of the setup scripts without writing anything: bash syntax, shellcheck, `--aide` (docs/practices.md, « Setup scripts »).
+      - name: Setup scripts
+        run: scripts/verifier-scripts-de-mise-en-place.sh
+
       - name: Tests
         run: pnpm test:coverage
 

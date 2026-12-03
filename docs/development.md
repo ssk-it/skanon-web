@@ -151,6 +151,14 @@ The service worker is registered only by the built web version (`src/platform/we
 
 It runs on `pull_request_target` and `issue_comment`, with a token that can write, from the default branch: it checks out `main`, never the pull request, so that a pull request cannot change what checks it — and a change to `tools/cla/` or to the workflow only takes effect once merged. Its logic is tested under Node, against a fake GitHub (`pnpm test`).
 
+GitHub blocks `pull_request_target` on a public repository unless an Actions event policy allows it (enforced since 2 December 2026): without one, the workflow fails before starting (`startup_failure`, no job) and the `CLA` status never comes. The repository's policy is created by [scripts/allow-actions-events.sh](../scripts/allow-actions-events.sh), run by an administrator of the repository:
+
+```bash
+scripts/allow-actions-events.sh
+```
+
+The policy is an allow-list: a workflow given a new `on:` event needs it added to the policy, or it stops running. `--report` compares, read only, the policy with the events the workflows use.
+
 A new version of the CLA changes its `Version x.y` line: every author is asked to sign again, and earlier signatures stay recorded.
 
 ## What must be green before a pull request
