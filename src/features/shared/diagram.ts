@@ -110,7 +110,9 @@ export function graphvizColor(css: string): string {
   const alpha = m[4];
   const rgb = `#${hex(r)}${hex(g)}${hex(b)}`;
   if (alpha === undefined) return rgb;
-  const a = alpha.endsWith("%") ? parseFloat(alpha) / 100 : Number(alpha);
+  const a = alpha.endsWith("%")
+    ? Number.parseFloat(alpha) / 100
+    : Number(alpha);
   return a >= 1 ? rgb : rgb + hex(a * 255);
 }
 
