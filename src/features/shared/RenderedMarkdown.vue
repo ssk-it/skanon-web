@@ -4,7 +4,15 @@ import { onMounted, ref, watch } from "vue";
 import { LocaleService } from "../../core/i18n/locale.service";
 import { inject } from "../../core/injection";
 import { ThemeService } from "../../core/ui/theme.service";
-import { extractDiagrams, themeMermaid } from "./diagram";
+import {
+  extractDiagrams,
+  graphvizColor,
+  graphvizDefaults,
+  sanitizeDiagram,
+  themeMermaid,
+  type FoundDiagram,
+} from "./diagram";
+import { drawDot } from "./graphviz";
 import { renderMarkdownSync } from "./markdown";
 import { renderedMarkdownMessages } from "./rendered-markdown.messages";
 
@@ -13,7 +21,7 @@ import { renderedMarkdownMessages } from "./rendered-markdown.messages";
  *
  * A component rather than a function: rendering a diagram is asynchronous — the engine is only loaded on demand — and a function returns a value, it does not wait.
  *
- * The engine is only imported if the page contains one. A page without a diagram therefore pays nothing more than before, which only the dynamic import guarantees: an ordinary import would put it in the main bundle, loaded everywhere.
+ * Each engine — Mermaid, Graphviz for DOT (scoping 2026-077 of ssk-it/ssk-canon) — is only imported if the page contains a diagram in its language. A page without a diagram therefore pays nothing more than before, a page with Mermaid only does not pay for Graphviz, which only the dynamic import guarantees: an ordinary import would put them in the main bundle, loaded everywhere.
  *
  * The root element is `div.markdown-rendu`, SSK Canon's `pc-markdown` host.
  */
@@ -56,21 +64,32 @@ async function render(
 
   element.innerHTML = diagrams[diagrams.length - 1].html;
 
-  const mermaid = await loadEngine(effective);
+  // Read once the theme is applied, which the watch guarantees: the page's text colour, for what a DOT author left uncoloured.
+  const color = graphvizColor(getComputedStyle(element).color);
   for (const d of diagrams) {
     const target = element.querySelector(`[data-diagramme="${d.id}"]`);
     if (!target) continue;
     try {
-      const { svg } = await mermaid.render(`mermaid-${d.id}`, d.source);
+      const svg = await draw(d, effective, color);
       // The engine produces markup from a text the application does not control: it goes through the same sanitising as the rest.
-      target.innerHTML = DOMPurify.sanitize(svg, {
-        USE_PROFILES: { svg: true, svgFilters: true },
-      });
+      target.innerHTML = sanitizeDiagram(svg, d.language);
       makeEnlargeable(target as HTMLElement, messages);
     } catch (e) {
       target.outerHTML = errorMessage(e, messages);
     }
   }
+}
+
+/** A diagram drawn by the engine of its language, as SVG. */
+async function draw(
+  d: FoundDiagram,
+  effective: "clair" | "sombre",
+  color: string,
+): Promise<string> {
+  if (d.language === "dot") return drawDot(d.source, graphvizDefaults(color));
+  const mermaid = await loadEngine(effective);
+  const { svg } = await mermaid.render(`mermaid-${d.id}`, d.source);
+  return svg;
 }
 </script>
 
@@ -78,7 +97,7 @@ async function render(
 type RenderedMarkdownMessages = (typeof renderedMarkdownMessages)["fr"];
 
 /**
- * The engine, loaded once and shared.
+ * Mermaid, loaded once and shared.
  *
  * Two diagrams on the same page, or two successive pages, must not trigger two loads: the module is cached by the browser, but the initialisation is not.
  */

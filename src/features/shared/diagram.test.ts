@@ -49,3 +49,42 @@ describe("diagram detection", () => {
     expect(found[0]!.html).not.toContain("flowchart LR");
   });
 });
+
+/**
+ * DOT, the Graphviz language, beside Mermaid — scoping 2026-077 of ssk-it/ssk-canon. Each diagram says its language: it decides which engine draws it, and which one is loaded.
+ */
+describe("DOT diagram detection", () => {
+  it("finds a dot block, with its language", () => {
+    const html =
+      '<pre><code class="language-dot">digraph { a -&gt; b }</code></pre>';
+    const found = extractDiagrams(html);
+
+    expect(found.map((d) => [d.language, d.source])).toEqual([
+      ["dot", "digraph { a -> b }"],
+    ]);
+  });
+
+  it("tells a mermaid block's language", () => {
+    const html =
+      '<pre><code class="language-mermaid">flowchart LR</code></pre>';
+    expect(extractDiagrams(html)[0]!.language).toBe("mermaid");
+  });
+
+  it("leaves a graphviz block as code", () => {
+    // Only ```dot is drawn, the name GitHub colours (decision 06): what the check reads is what the display draws.
+    const html =
+      '<pre><code class="language-graphviz">digraph { a }</code></pre>';
+    expect(extractDiagrams(html)).toEqual([]);
+  });
+
+  it("keeps the order of mixed diagrams", () => {
+    const html =
+      '<pre><code class="language-dot">digraph { a }</code></pre>' +
+      '<pre><code class="language-mermaid">flowchart LR</code></pre>';
+    const found = extractDiagrams(html);
+
+    expect(found.map((d) => d.language)).toEqual(["dot", "mermaid"]);
+    expect(found[0]!.html).not.toContain("digraph");
+    expect(found[0]!.html).not.toContain("flowchart");
+  });
+});
