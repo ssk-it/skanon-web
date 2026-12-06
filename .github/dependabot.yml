@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    rebase-strategy: disabled
     directory: /
     schedule:
       interval: weekly
@@ -26,6 +27,7 @@ updates:
         update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
+    rebase-strategy: disabled
     directory: /
     schedule:
       interval: monthly
